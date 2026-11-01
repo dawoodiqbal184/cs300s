@@ -23,7 +23,10 @@ void output(int* array , int size){
 }
 
 
+//function that unlocks the peice
+void Player::unlockPeice(int PeiceNumber){
 
+}
 // function that rolls the dice
 int* Player::rollDice(){
     int i = 0;
@@ -64,11 +67,13 @@ int* Player::rollDice(){
         i++;
         cout << "Dice rolled and got : ";
         output(dice , i);
+        cout << "size of dice array is : ";
+        cout << (sizeof(dice) / 4 );
      return dice;
     }
 }
 
-
+// function that displays the current positions of peices
 void Player::positions(){
     for (int i = 0 ; i < 4 ; i++) cout << peices[i].getPosition()<<" ,";
     cout << endl;

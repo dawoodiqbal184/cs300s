@@ -1,0 +1,20 @@
+{
+  "github": {
+    "enabled": false,
+    "repo_url": "https://github.com/dawoodiqbal184/cs300s/tree/main/MIT_6.100L",
+    "branch": "main",
+    "token": ""
+  },
+"ntfy": {
+    "enabled": true,
+    "topic": "dawood-mit-6100l"
+  },
+  "email": {
+    "enabled": true,
+    "smtp_host": "smtp.gmail.com",
+    "smtp_port": 465,
+    "sender_email": "dawood.iqbal184@gmail.com",
+    "sender_password": "wtgzrctebelqolbl",
+    "recipient_email": "dawood.iqbal184@gmail.com"
+  }
+}

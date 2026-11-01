@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIT OCW 6.100L Progress Dashboard</title>
+<style>
+:root {
+    --bg-dark: #0f172a;
+    --card-bg: #1e293b;
+    --card-border: #334155;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --primary: #3b82f6;
+    --danger: #ef4444;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --info: #06b6d4;
+}
+* { box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    margin: 0;
+    padding: 32px 20px;
+    line-height: 1.5;
+}
+.container { max-width: 1100px; margin: 0 auto; }
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--card-border);
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+}
+.header h1 { margin: 0; font-size: 26px; font-weight: 700; color: #fff; }
+.header-meta { color: var(--text-muted); font-size: 14px; text-align: right; }
+
+.grid-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 20px;
+}
+.card-stat h3 { margin: 0 0 6px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+.card-stat .val { font-size: 28px; font-weight: 800; color: #fff; }
+
+.progress-container { margin-bottom: 28px; }
+.progress-bar-bg { background: #334155; height: 14px; border-radius: 9999px; overflow: hidden; margin-top: 8px; }
+.progress-bar-fill { background: linear-gradient(90deg, #3b82f6, #60a5fa); height: 100%; width: 42%; border-radius: 9999px; transition: width 0.4s ease; }
+
+.card-alert {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    margin-bottom: 24px;
+}
+.card-alert h2 { margin: 0 0 10px 0; font-size: 18px; color: #fca5a5; display: flex; align-items: center; gap: 8px; }
+.pill-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.pill { padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 700; }
+.pill-danger { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+
+.filter-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    align-items: center;
+}
+.btn-filter {
+    background: #334155;
+    color: #e2e8f0;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+.btn-filter.active { background: var(--primary); color: #fff; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--card-border); vertical-align: top; }
+th { background: #162032; color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+tr:last-child td { border-bottom: none; }
+.row-current { background: rgba(59, 130, 246, 0.08); border-left: 4px solid var(--primary); }
+
+.badge { display: inline-block; padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; }
+.badge-success { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+.badge-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+.badge-warning { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+.badge-info { background: rgba(6, 182, 212, 0.2); color: #a5f3fc; }
+.badge-neutral { background: #334155; color: #94a3b8; }
+.badge-current { background: var(--primary); color: #fff; margin-left: 6px; font-size: 10px; }
+
+.ps-due { color: #fca5a5; margin-bottom: 4px; }
+.ps-out { color: #93c5fd; }
+.text-muted { color: var(--text-muted); }
+.text-success { color: #6ee7b7; }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>MIT OCW 6.100L Progress Dashboard</h1>
+            <div style="color: var(--primary); font-weight: 600; margin-top: 4px;">Introduction to Computer Science and Programming in Python</div>
+        </div>
+        <div class="header-meta">
+            <div>Last Scan: 2026-11-01 20:44:56</div>
+            <div>Target: <code>cs300s/MIT_6.100L</code></div>
+        </div>
+    </div>
+
+    <div class="grid-stats">
+        <div class="card card-stat">
+            <h3>Lecture Milestone</h3>
+            <div class="val">11 <span style="font-size: 16px; color: var(--text-muted);">/ 26</span></div>
+        </div>
+        <div class="card card-stat">
+            <h3>Finger Exercises in Git</h3>
+            <div class="val">0 <span style="font-size: 16px; color: var(--text-muted);">/ 22</span></div>
+        </div>
+        <div class="card card-stat">
+            <h3>Problem Sets in Git</h3>
+            <div class="val">0 <span style="font-size: 16px; color: var(--text-muted);">/ 6</span></div>
+        </div>
+        <div class="card card-stat">
+            <h3>Missing Backlog</h3>
+            <div class="val" style="color: #10b981;">0 items</div>
+        </div>
+    </div>
+
+    <div class="card progress-container">
+        <div style="display: flex; justify-content: space-between; font-weight: 600; font-size: 14px;">
+            <span>Course Progress</span>
+            <span>42% (11/26 Lectures)</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill"></div>
+        </div>
+    </div>
+
+    <!-- Alert for Missing Backlog -->
+    <div class="card card-alert">
+        <h2>⚠️ Attention: Incomplete Work Up to Lecture 11</h2>
+        <div style="margin-bottom: 8px;">
+            <b>Missing Finger Exercises:</b>
+            <div class="pill-list"><span class="text-success">Zero missing exercises! All caught up.</span></div>
+        </div>
+        <div>
+            <b>Missing Problem Sets:</b>
+            <div class="pill-list"><span class="text-success">All assigned problem sets are in Git!</span></div>
+        </div>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="filter-bar">
+        <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">Filter Matrix:</span>
+        <button class="btn-filter active" onclick="filterTable('all', this)">All (26)</button>
+        <button class="btn-filter" onclick="filterTable('missing', this)">Missing Backlog Only</button>
+        <button class="btn-filter" onclick="filterTable('done', this)">Completed in Git</button>
+    </div>
+
+    <!-- Matrix Table -->
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 100px;">Lecture</th>
+                <th>Topic & Concepts</th>
+                <th style="width: 140px;">Readings</th>
+                <th style="width: 220px;">Finger Exercise Status</th>
+                <th style="width: 240px;">Problem Set Schedule</th>
+            </tr>
+        </thead>
+        <tbody>
+            
+        <tr class=" row-status-upcoming" data-status="upcoming">
+            <td class="col-lec"><b>L1</b> </td>
+            <td class="col-title">Introduction to Python: knowledge, machines, objects, types, variables, bindings, IDEs</td>
+            <td class="col-readings text-muted">Ch 1, Ch 2.1–2.2</td>
+            <td class="col-fe"><span class="badge badge-neutral">Upcoming</span></td>
+            <td class="col-ps"><div class="ps-out"><b>OUT:</b> Problem Set 0 (Installation & survey - ungraded)</div></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L2</b> </td>
+            <td class="col-title">Core Elements of Programs: strings, input/output, f-strings, operators, branching, indentation</td>
+            <td class="col-readings text-muted">Ch 2.3–2.4</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><div class="ps-out"><b>OUT:</b> Problem Set 1 (Part A: House Hunting, Part B: Saving with a raise, Part C: Bisection)</div></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L3</b> </td>
+            <td class="col-title">Program Flow: control flow, loops</td>
+            <td class="col-readings text-muted">Ch 2.5–2.8</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><span class="text-muted">—</span></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L4</b> </td>
+            <td class="col-title">Iteration, Simple Programs: guess and check, binary, fractions</td>
+            <td class="col-readings text-muted">Ch 3.1, 3.3</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><span class="text-muted">—</span></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L5</b> </td>
+            <td class="col-title">Simple Algorithms: approximation method, floats</td>
+            <td class="col-readings text-muted">Ch 3.2–3.3</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><div class="ps-due"><b>DUE:</b> Problem Set 1 Halfway Hand-in</div></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L6</b> </td>
+            <td class="col-title">Simple Algorithms: bisection search, Newton-Raphson</td>
+            <td class="col-readings text-muted">Ch 3.4–3.5</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><span class="text-muted">—</span></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L7</b> </td>
+            <td class="col-title">Functions: decomposition, abstraction, specifications</td>
+            <td class="col-readings text-muted">Ch 4.1–4.2</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><span class="text-muted">—</span></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L8</b> </td>
+            <td class="col-title">Functions: environments, scope, functions as objects</td>
+            <td class="col-readings text-muted">Ch 4.3–4.6</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><span class="text-muted">—</span></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L9</b> </td>
+            <td class="col-title">Tuples and Lists</td>
+            <td class="col-readings text-muted">Ch 5.1–5.3</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><div class="ps-due"><b>DUE:</b> Problem Set 1 (Final Code & Testcases)</div><div class="ps-out"><b>OUT:</b> Problem Set 2 (Hangman Game)</div></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L10</b> </td>
+            <td class="col-title">List Operations, Mutability: mutation, aliasing, tricky loops</td>
+            <td class="col-readings text-muted">Ch 5.3–5.5</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><div class="ps-due"><b>DUE:</b> Problem Set 2 Halfway Hand-in</div></td>
+        </tr>
+        
+        <tr class="row-current row-status-due" data-status="due">
+            <td class="col-lec"><b>L11</b> <span class="badge badge-current">CURRENT</span></td>
+            <td class="col-title">Aliasing and Cloning, List Comprehensions</td>
+            <td class="col-readings text-muted">Ch 5.3–5.5</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><span class="text-muted">—</span></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L12</b> </td>
+            <td class="col-title">More Functions as Objects, Keyword Args, Glass/Black Box Testing & Debugging</td>
+            <td class="col-readings text-muted">Ch 4.4, Ch 8</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><div class="ps-due"><b>DUE:</b> Problem Set 2 (Final Hangman)</div><div class="ps-out"><b>OUT:</b> Problem Set 3 (Word Game / Scrabble)</div></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L13</b> </td>
+            <td class="col-title">Exceptions, Assertions</td>
+            <td class="col-readings text-muted">Ch 9</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><span class="text-muted">—</span></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L14</b> </td>
+            <td class="col-title">Dictionaries: keys, values, mutability, iteration</td>
+            <td class="col-readings text-muted">Ch 5.7</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><div class="ps-due"><b>DUE:</b> Problem Set 3 Halfway Hand-in</div></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L15</b> </td>
+            <td class="col-title">Recursion: iteration vs recursion, inductive reasoning</td>
+            <td class="col-readings text-muted">Ch 6.1</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><span class="text-muted">—</span></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L16</b> </td>
+            <td class="col-title">Recursion: Fibonacci, non-numerics, lists, Towers of Hanoi</td>
+            <td class="col-readings text-muted">Ch 6.2–6.4</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><div class="ps-due"><b>DUE:</b> Problem Set 3 (Final Word Game)</div><div class="ps-out"><b>OUT:</b> Problem Set 4 (Caesar Cipher / Decryption)</div></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L17</b> </td>
+            <td class="col-title">Object Oriented Programming: data abstraction, classes, instances, methods</td>
+            <td class="col-readings text-muted">Ch 10.1</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><span class="text-muted">—</span></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L18</b> </td>
+            <td class="col-title">Object Oriented Programming: dunder methods, examples</td>
+            <td class="col-readings text-muted">Ch 10.1</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><div class="ps-due"><b>DUE:</b> Problem Set 4 Halfway Hand-in</div></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L19</b> </td>
+            <td class="col-title">Inheritance: hierarchies, subclasses, method overriding</td>
+            <td class="col-readings text-muted">Ch 10.2</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><span class="text-muted">—</span></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L20</b> </td>
+            <td class="col-title">Inheritance: fitness tracker OOP example</td>
+            <td class="col-readings text-muted">Ch 10.4</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><div class="ps-due"><b>DUE:</b> Problem Set 4 (Final Cipher)</div><div class="ps-out"><b>OUT:</b> Problem Set 5 (Simulation & Visualization)</div></td>
+        </tr>
+        
+        <tr class=" row-status-none" data-status="none">
+            <td class="col-lec"><b>L21</b> </td>
+            <td class="col-title">Complexity: measuring efficiency, timing programs, counting operations</td>
+            <td class="col-readings text-muted">Ch 11</td>
+            <td class="col-fe"><span class="badge badge-neutral">No Exercise</span></td>
+            <td class="col-ps"><span class="text-muted">—</span></td>
+        </tr>
+        
+        <tr class=" row-status-upcoming" data-status="upcoming">
+            <td class="col-lec"><b>L22</b> </td>
+            <td class="col-title">Complexity: Big-Oh notation, Big-Theta notation, relations & classes</td>
+            <td class="col-readings text-muted">Ch 11</td>
+            <td class="col-fe"><span class="badge badge-neutral">Upcoming</span></td>
+            <td class="col-ps"><span class="text-muted">—</span></td>
+        </tr>
+        
+        <tr class=" row-status-due" data-status="due">
+            <td class="col-lec"><b>L23</b> </td>
+            <td class="col-title">Analyzing Complexity & Search: linear search, bisection search</td>
+            <td class="col-readings text-muted">Ch 12.1</td>
+            <td class="col-fe"><span class="badge badge-warning">⚡ Due Now</span></td>
+            <td class="col-ps"><div class="ps-due"><b>DUE:</b> Problem Set 5 Halfway Hand-in</div></td>
+        </tr>
+        
+        <tr class=" row-status-none" data-status="none">
+            <td class="col-lec"><b>L24</b> </td>
+            <td class="col-title">Sorting Algorithms: bogo, bubble, selection, merge sort</td>
+            <td class="col-readings text-muted">Ch 12.2</td>
+            <td class="col-fe"><span class="badge badge-neutral">No Exercise</span></td>
+            <td class="col-ps"><span class="text-muted">—</span></td>
+        </tr>
+        
+        <tr class=" row-status-none" data-status="none">
+            <td class="col-lec"><b>L25</b> </td>
+            <td class="col-title">Visualization Library (pylab/matplotlib)</td>
+            <td class="col-readings text-muted">Ch 13</td>
+            <td class="col-fe"><span class="badge badge-neutral">No Exercise</span></td>
+            <td class="col-ps"><div class="ps-due"><b>DUE:</b> Problem Set 5 (Final Simulation Project)</div></td>
+        </tr>
+        
+        <tr class=" row-status-none" data-status="none">
+            <td class="col-lec"><b>L26</b> </td>
+            <td class="col-title">Extras: memory layout, hashing, simulations, wrap-up</td>
+            <td class="col-readings text-muted">Ch 12.3, Ch 17</td>
+            <td class="col-fe"><span class="badge badge-neutral">No Exercise</span></td>
+            <td class="col-ps"><span class="text-muted">—</span></td>
+        </tr>
+        
+        </tbody>
+    </table>
+</div>
+
+<script>
+function filterTable(filter, btn) {
+    document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const rows = document.querySelectorAll('tbody tr');
+    rows.forEach(row => {
+        const status = row.getAttribute('data-status');
+        if (filter === 'all') {
+            row.style.display = '';
+        } else if (filter === 'missing') {
+            row.style.display = (status === 'missing' || status === 'due') ? '' : 'none';
+        } else if (filter === 'done') {
+            row.style.display = (status === 'done') ? '' : 'none';
+        }
+    });
+}
+</script>
+</body>
+</html>

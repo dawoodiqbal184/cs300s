@@ -1,4 +1,4 @@
-
+from Sorting import mergeSort
 class Set :
     def __init__(self , a : list) :
         """The function that creates the set data structure"""
@@ -24,7 +24,7 @@ class Set :
 
     def sort(self):
         "The methos that sorts the set elements"
-        self.list.sort()
+        self.list = mergeSort(self.list)
 
 
     def size(self) -> int :
@@ -49,12 +49,6 @@ class Set :
 b = [1,5,7,3,2,9]
 a = Set(b)
 print(a)
-a.add(4)
-print(a)
-a.remove(1)
-print(a)
 a.sort()
 print(a)
-print(a.size())
-print(a.find(10))
-print(a.find(2))
+

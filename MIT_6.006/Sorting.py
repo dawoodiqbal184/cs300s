@@ -28,8 +28,4 @@ def merge(left , right) -> list :
     merged.extend(right[j:])
 
     return merged
-# MERGE SORT CODE AND HELPER FUNCTIONS END HERE
-
-
-b = [1,5,7,3,2,9]
-print(mergeSort(b))
+# MERGE SORT CODE AND HELPER FUNCTIONS ENDS HERE

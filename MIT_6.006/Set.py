@@ -46,9 +46,3 @@ class Set :
     def findMin(self) :
         return min(self.list)
 
-b = [1,5,7,3,2,9]
-a = Set(b)
-print(a)
-a.sort()
-print(a)
-
